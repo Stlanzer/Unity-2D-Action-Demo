@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 9b04637ff44c7c64e9a1f4824290f05b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - enemyPrefab: {fileID: 5868757735053403997, guid: 01c8ebebb4ea1dd42a84de04335d4674, type: 3}
+  - hpBarPrefab: {fileID: 1640771695329336415, guid: c1769b1c47fb7714db262b452af05c07, type: 3}
+  - canvasPrefab: {instanceID: 0}
+  - player: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
