@@ -31,6 +31,9 @@
 .DS_Store
 Thumbs.db
 
+# Local tooling
+.playwright-mcp/
+
 # Crash reports
 sysinfo.txt
 crashlytics-build.properties
