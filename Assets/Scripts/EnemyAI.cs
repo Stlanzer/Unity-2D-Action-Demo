@@ -52,6 +52,9 @@ public class EnemyAI : MonoBehaviour
 
     void Update()
     {
+        if (HitStop.IsActive || Time.timeScale <= 0f || hp.IsDead)
+            return;
+
         attackCooldownTimer = Mathf.Max(0, attackCooldownTimer - Time.deltaTime);
         
         if (hp.IsStunned && state != EnemyState.Stunned)
@@ -80,6 +83,9 @@ public class EnemyAI : MonoBehaviour
     
     void FixedUpdate()
     {
+        if (HitStop.IsActive || Time.timeScale <= 0f || hp.IsDead || hp.IsStunned)
+            return;
+
         if(state is EnemyState.Patrol or EnemyState.Chase)  
             Move();
     }
@@ -187,11 +193,11 @@ public class EnemyAI : MonoBehaviour
         if(hasAttacked || !Hit())
             return;
         
-        Health item = hitItem.GetComponent<Health>();
+        Health item = hitItem.GetComponentInParent<Health>();
         if (item != null)
         {
             Vector2 hitDir = new Vector2(TargetDirection(), 0f);
-            item.TakeDamage(damage, hitDir);
+            item.TryTakeDamage(damage, hitDir);
         }
         hasAttacked = true;
     }

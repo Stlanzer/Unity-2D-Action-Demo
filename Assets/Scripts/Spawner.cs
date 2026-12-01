@@ -22,6 +22,9 @@ public class Spawner : MonoBehaviour
 
     void Update()
     {
+        if (HitStop.IsActive || Time.timeScale <= 0f)
+            return;
+
         if (spawnTimer >= spawnInterval)
         {
             SpawnEnemy();

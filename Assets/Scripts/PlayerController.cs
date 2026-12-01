@@ -57,6 +57,7 @@ public class PlayerController : MonoBehaviour
     private float dashHoldTimer;                // 冲刺按住计时器
     private float facingDirection = 1f;         // 逻辑朝向
     private PlayerState state;                  // 当前状态
+    private bool reloadRequested;
 
     void Awake()
     {
@@ -68,12 +69,16 @@ public class PlayerController : MonoBehaviour
             return;
         }
         actions = new InputSystem_Actions();
-        actions.Enable();
     }
 
     void OnEnable()
     {
-        health.OnDeath += Revive;
+        actions?.Enable();
+        if (health != null)
+        {
+            health.OnDeath += Revive;
+            health.OnDamaged += InterruptMovement;
+        }
     }
     
     void Start()
@@ -90,7 +95,7 @@ public class PlayerController : MonoBehaviour
     
     void Update()
     {
-        if(health.IsStunned)
+        if (HitStop.IsActive || Time.timeScale <= 0f || health.IsStunned || health.IsDead)
             return;
         
         switch (state)
@@ -181,7 +186,7 @@ public class PlayerController : MonoBehaviour
     }
     void FixedUpdate()
     {
-        if(health.IsStunned)
+        if (HitStop.IsActive || Time.timeScale <= 0f || health.IsStunned || health.IsDead)
             return;
         float moveInput = actions.Player.Move.ReadValue<Vector2>().x;   //移动
 
@@ -237,13 +242,30 @@ public class PlayerController : MonoBehaviour
     void OnDisable()
     {
         if(health != null)
+        {
             health.OnDeath -= Revive;
-        actions.Disable();
+            health.OnDamaged -= InterruptMovement;
+        }
+        actions?.Disable();
     }
     
     void OnDestroy()
     {
-        actions.Disable();
+        actions?.Dispose();
+    }
+
+    private void InterruptMovement(DamageInfo damage)
+    {
+        // 受击中断冲刺，硬直期间也恢复重力，保留 Health 设置的击退速度。
+        if (rb == null)
+            return;
+        rb.gravityScale = normalGravityScale;
+        dashTimer = 0f;
+        wallJumpTimer = 0f;
+        dashHoldTimer = 0f;
+        coyoteTimer = 0f;
+        cutAllowed = false;
+        state = PlayerState.Air;
     }
     private bool CheckHit(Vector2 direction)
     {
@@ -350,9 +372,12 @@ public class PlayerController : MonoBehaviour
 
     void Revive()
     {
+        if (reloadRequested)
+            return;
+        reloadRequested = true;
         ResetPos();
         ResetDash();
-        health.ResetHealth();
+        // 新场景会重新初始化血量；卸载完成前保持死亡状态，防止重复死亡/重载。
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
     

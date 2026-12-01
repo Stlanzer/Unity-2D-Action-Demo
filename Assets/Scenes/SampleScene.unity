@@ -254,6 +254,7 @@ GameObject:
   - component: {fileID: 65874099}
   - component: {fileID: 65874100}
   - component: {fileID: 65874101}
+  - component: {fileID: 65874102}
   - component: {fileID: 65874096}
   - component: {fileID: 65874095}
   m_Layer: 8
@@ -495,6 +496,31 @@ MonoBehaviour:
   knockbackForce: 3
   invincibleTime: 0.5
   destroyOnDeath: 0
+--- !u!114 &65874102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 65874094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 392fca9d74284ad9aeb5270bde1ae8ab, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  hitStopDuration: 0.045
+  shakeStrength: 0.1
+  shakeDuration: 0.14
+  lethalMultiplier: 1.4
+  sprites:
+  - {fileID: 65874097}
+  flashMaterial: {fileID: 2100000, guid: 2b0130ef24754acb90e1e3cfbdb465fa, type: 2}
+  flashDuration: 0.09
+  particleMaterial: {fileID: 2100000, guid: 6de1bd299b2b453fa87c7d07cf9fbb5d, type: 2}
+  sparkColor: {r: 1, g: 0.72, b: 0.3, a: 1}
+  particleCount: 12
+  hitSound: {fileID: 0}
+  volume: 0.28
 --- !u!1 &229705977
 GameObject:
   m_ObjectHideFlags: 0

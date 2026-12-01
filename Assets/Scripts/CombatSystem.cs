@@ -42,7 +42,13 @@ public class CombatSystem : MonoBehaviour
             return;
         }
         actions = new InputSystem_Actions();
-        actions.Enable();
+    }
+
+    void OnEnable()
+    {
+        actions?.Enable();
+        if (hp != null)
+            hp.OnDamaged += InterruptAttack;
     }
     
     void Start()
@@ -54,7 +60,7 @@ public class CombatSystem : MonoBehaviour
     
     void Update()
     {
-        if(hp.IsStunned)
+        if (HitStop.IsActive || Time.timeScale <= 0f || hp.IsStunned || hp.IsDead)
            return;
         
         switch (state)
@@ -81,12 +87,26 @@ public class CombatSystem : MonoBehaviour
     
     void OnDisable()
     {
-        actions.Disable();
+        actions?.Disable();
+        if (hp != null)
+            hp.OnDamaged -= InterruptAttack;
+        ResetAttack();
     }
     
     void OnDestroy()
     {
-        actions.Disable();
+        actions?.Dispose();
+    }
+
+    private void InterruptAttack(DamageInfo damage) => ResetAttack();
+
+    private void ResetAttack()
+    {
+        state = CombatState.Idle;
+        attackTimer = 0f;
+        comboTimer = 0f;
+        comboIndex = 0;
+        hasHit = false;
     }
     
     private Vector3 AttackCenter(ComboStep step)
@@ -132,13 +152,12 @@ public class CombatSystem : MonoBehaviour
         if (hasHit || !Hit(step))
             return;
         
-        Health target = hitItem.GetComponent<Health>();
+        Health target = hitItem.GetComponentInParent<Health>();
         if(target != null)
         {
             Vector2 hitDir = (target.transform.position - transform.position).normalized;
-            target.TakeDamage(step.damage, hitDir);
+            target.TryTakeDamage(step.damage, hitDir);
         }
-        Debug.Log($"攻击第{comboIndex + 1}段命中{hitItem.name}");
         hasHit = true;
     }
 
